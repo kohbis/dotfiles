@@ -185,6 +185,11 @@ With no ticket ID, skip the prefix rather than inventing one.
 - One sentence per line — break at the end of each sentence (in Japanese, without the 「。」 — see below). A later edit then touches one line, so the markdown diff shows exactly what changed. (Consecutive lines still render as one paragraph, so leave a blank line wherever the topic changes — see *Structure* for when to use lists.)
 - Don't invent facts, issue links, or test results; mark unknowns as `TODO`.
 - When you mention a commit, write it as a link so the reviewer can open it in one click — `[abc1234](https://github.com/<owner>/<repo>/commit/<full-sha>)`, with the short hash as the text. Resolve the full SHA with `git rev-parse` and the repository URL from `gh repo view --json url` (or the `origin` remote) rather than guessing. Never put a hash in backticks: a code span stops GitHub from linking it.
+- Never put a bare URL in parentheses inside a sentence — e.g. "The job started failing yesterday (https://example.com/issues/123)". A raw URL in the middle of a line is hard to read. Either make the words themselves a Markdown link — "The job started failing [yesterday](https://example.com/issues/123)" — or end the sentence and put the link on its own line, as a bulleted list when there are several:
+  > The job started failing yesterday.
+  >
+  > - [Issue report](https://example.com/issues/123)
+  > - [Upstream fix](https://example.com/commits/abc1234)
 - Write with authorial voice and active phrasing; avoid detached narration like "This PR adds…".
 - In Japanese, use plain form (だ・である調), never polite form (です・ます調) — e.g. 「〜を修正した」, not 「〜を修正しました」.
 - In Japanese, drop the trailing 「。」 at the end of each line — the line break already ends the sentence.
