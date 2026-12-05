@@ -28,8 +28,9 @@ Unless the user asks for more, the description is one or two sentences saying wh
    - you already said it elsewhere in the description, or a related PR or linked doc already explains it — link it and keep only what is specific to this PR
    - you wrote it to fill a slot (a template heading, a "risks" point), not because you had something to say
    Deleting is the only fix — never rewrite a cut sentence into a denser one.
-6. Report the outcome in one line in chat, not in the description: default or longer form (and why, if longer), and what the cut pass removed. If it removed nothing, say so — that usually means the cut pass didn't really happen.
-7. When updating an existing description — after new commits, or when asked to add context — redraft the affected sections from the current diff and run the cut pass on the whole description, not only on the lines you added. Recheck the title against the current diff too, and redraft it if it no longer names what the change accomplishes.
+6. **Japanese polish pass.** If the title or description is in Japanese and the `polishing-japanese-text` skill is available, load it and apply it to both before showing or submitting anything. Run it after the cut pass, so it polishes only what survived. Don't skip this because the text is short.
+7. Report the outcome in one line in chat, not in the description: default or longer form (and why, if longer), and what the cut pass removed. If it removed nothing, say so — that usually means the cut pass didn't really happen.
+8. When updating an existing description — after new commits, or when asked to add context — redraft the affected sections from the current diff and run the cut pass on the whole description, not only on the lines you added. Recheck the title against the current diff too, and redraft it if it no longer names what the change accomplishes.
 
 ## How much to write
 
