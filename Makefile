@@ -83,6 +83,7 @@ list: ## List symbolic link status ([v] linked [-] unlinked)
 		$(call list-claude-dir,$(DOTFILES_DIR),$(subdir)) \
 		$(if $(wildcard $(DOTFILES_PRIVATE_DIR)),$(call list-claude-dir,$(DOTFILES_PRIVATE_DIR),$(subdir))) \
 	)
+	@$(call list-claude-files,$(DOTFILES_DIR))
 	@$(call list-claude-md,$(DOTFILES_DIR))
 	@$(if $(wildcard $(DOTFILES_PRIVATE_DIR)),$(call list-claude-md,$(DOTFILES_PRIVATE_DIR)))
 	@$(call list-skills-via-agents,claude)
@@ -300,6 +301,44 @@ define unlink-claude-md
 	fi;
 endef
 
+# claude/<file> → ~/.claude/<file> (top-level files only)
+define list-claude-files
+	for src in "$(1)/claude"/*; do \
+		[ -f "$$src" ] || continue; \
+		name=$$(basename "$$src"); \
+		if [ -z "$(F)" ] || echo "claude/$$name" | grep -q "$(F)"; then \
+			$(call list-link,$$src,$(HOME)/.claude/$$name,.claude/$$name) \
+		fi; \
+	done;
+endef
+
+define link-claude-files
+	mkdir -p "$(HOME)/.claude"; \
+	for src in "$(1)/claude"/*; do \
+		[ -f "$$src" ] || continue; \
+		name=$$(basename "$$src"); \
+		if [ -z "$(F)" ] || echo "claude/$$name" | grep -q "$(F)"; then \
+			$(call ensure-link,$$src,$(HOME)/.claude/$$name,.claude/$$name) \
+		fi; \
+	done;
+endef
+
+define unlink-claude-files
+	for src in "$(1)/claude"/*; do \
+		[ -f "$$src" ] || continue; \
+		name=$$(basename "$$src"); \
+		if [ -z "$(F)" ] || echo "claude/$$name" | grep -q "$(F)"; then \
+			dst="$(HOME)/.claude/$$name"; \
+			if [ -L "$$dst" ]; then \
+				unlink "$$dst"; \
+				echo "  [v] .claude/$$name"; \
+			else \
+				echo "  [-] .claude/$$name"; \
+			fi; \
+		fi; \
+	done;
+endef
+
 define list-claude-dir
 	if [ -d "$(1)/claude/$(2)" ]; then \
 		for src in "$(1)/claude/$(2)"/*; do \
@@ -348,6 +387,7 @@ link-claude: link-agents
 		$(call link-claude-dir,$(DOTFILES_DIR),$(subdir)) \
 		$(if $(wildcard $(DOTFILES_PRIVATE_DIR)),$(call link-claude-dir,$(DOTFILES_PRIVATE_DIR),$(subdir))) \
 	)
+	@$(call link-claude-files,$(DOTFILES_DIR))
 	@$(call link-claude-md,$(DOTFILES_DIR))
 	@$(if $(wildcard $(DOTFILES_PRIVATE_DIR)),$(call link-claude-md,$(DOTFILES_PRIVATE_DIR)))
 	@$(call link-skills-via-agents,claude)
@@ -358,6 +398,7 @@ unlink-claude:
 		$(call unlink-claude-dir,$(DOTFILES_DIR),$(subdir)) \
 		$(if $(wildcard $(DOTFILES_PRIVATE_DIR)),$(call unlink-claude-dir,$(DOTFILES_PRIVATE_DIR),$(subdir))) \
 	)
+	@$(call unlink-claude-files,$(DOTFILES_DIR))
 	@$(call unlink-claude-md,$(DOTFILES_DIR))
 	@$(if $(wildcard $(DOTFILES_PRIVATE_DIR)),$(call unlink-claude-md,$(DOTFILES_PRIVATE_DIR)))
 	@$(call unlink-skills-via-agents,claude)

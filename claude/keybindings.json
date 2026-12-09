@@ -7,6 +7,12 @@
       "bindings": {
         "ctrl+g": null
       }
+    },
+    {
+      "context": "Task",
+      "bindings": {
+        "ctrl+b": null
+      }
     }
   ]
 }
