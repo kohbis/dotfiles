@@ -20,3 +20,4 @@
 ## Verification
 
 - Verify with checks that produce evidence — run the test, reproduce the case, read the call site. Don't repeat a check that already passed.
+- Before handing off work that others will read — a commit, a PR or its description, a document — run `reviewing-own-work` on it.

@@ -23,6 +23,7 @@ Deliver the findings in the conversation. If the user wants them on GitHub, they
 | Want | Use |
 |------|-----|
 | An immediate review, here, no dependencies | **this skill** |
+| A review of your own work before you hand it off, with fixes | `reviewing-own-work` |
 | Deeper reasoning on a gnarly/cross-cutting bug, delegated to Codex | `using-codex` (review mode) |
 | A second opinion from another model family on a high-stakes change | this skill + Codex — see *Second opinion* below |
 

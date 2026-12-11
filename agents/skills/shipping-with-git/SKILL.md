@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Shipping with Git
 
-Run the full git workflow: branch creation → stage & commit (with confirmation) → push → PR.
+Run the full git workflow: self-review → branch creation → stage & commit (with confirmation) → push → PR.
 
 Branch creation, push, and PR creation are fully automatic.
 Stage and commit require explicit user confirmation.
@@ -17,7 +17,11 @@ Stage and commit require explicit user confirmation.
    - Run `git status` to confirm there are changes to ship.
    - If the tree is clean, stop and notify the user.
 
-2. **Create branch** *(automatic)*
+2. **Self-review**
+   - Run `/reviewing-own-work` on the changes and fix the findings that hold up before anything is staged.
+   - If findings are left for the user to decide, stop and ask before continuing.
+
+3. **Create branch** *(automatic)*
    - Analyze `git status` and `git diff` to infer the type (`feat` / `fix` / `chore` / `refactor` / `docs` / `test` / `ci` / `perf` / `style`) and a short kebab-case description of the changes.
    - Determine branch name in the format `<type>/<short-description>` (e.g. `feat/add-shipping-with-git-command`).
    - If the user supplied a ticket ID in `XXX-123` format (e.g. as a command argument or in conversation), use `xxx123-<short-description>` instead — the ID lowercased with the hyphen removed, plus a trailing hyphen, in place of the `<type>/` prefix (e.g. `xxx123-add-shipping-with-git-command`).
@@ -25,7 +29,7 @@ Stage and commit require explicit user confirmation.
    - If it does not exist, run `git switch -c <branch-name>` and report the created branch name.
    - If it already exists, stop and ask the user whether to switch to it or choose a different name.
 
-3. **Stage & Commit** *(requires confirmation)*
+4. **Stage & Commit** *(requires confirmation)*
    - Show the list of changed files with `git status --short`.
    - Show the diff with `git diff`.
    - Ask the user to confirm which files to stage and whether the changes are correct.
@@ -43,15 +47,16 @@ Stage and commit require explicit user confirmation.
    - Omit `--scope` when no meaningful scope applies.
    - Do NOT include an emoji in `<subject>` — `git-cz` automatically prepends the type emoji, so including one would duplicate it.
 
-4. **Push** *(automatic)*
+5. **Push** *(automatic)*
    - If the current branch is `main` or `master`, stop immediately and report to the user. Do not push.
    - Run `git push -u origin <branch-name>` and report the result.
 
-5. **Generate PR description**
+6. **Generate PR description**
    - Run `/writing-pr-descriptions` to draft the PR body and the title `<subject>`.
+   - Run `/reviewing-own-work` on the title and body only; the diff was reviewed in step 2.
 
-6. **Open PR** *(automatic)*
-   - Build the PR title as `<type>: <subject>` when there is no scope, or `<type>(<scope>): <subject>` when scope is present. Use the `<subject>` drafted in step 5; reuse the commit subject only when it meets that skill's PR title rules.
+7. **Open PR** *(automatic)*
+   - Build the PR title as `<type>: <subject>` when there is no scope, or `<type>(<scope>): <subject>` when scope is present. Use the `<subject>` drafted in step 6; reuse the commit subject only when it meets that skill's PR title rules.
    - If a ticket ID in `XXX-123` format was supplied, prefix the title with `[XXX-123] ` (e.g. `[XXX-123] feat: add shipping-with-git command`).
    - Run:
      ```

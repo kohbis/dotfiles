@@ -27,7 +27,7 @@ The main session acts as architect and controller. Push context-heavy and mechan
 - Anything that needs user clarification mid-task.
 - Trivial quick edits where coordination overhead exceeds the benefit.
 - Anything you can finish yourself in a handful of tool calls.
-- Verifying or double-checking your own output — do that inline, not by spawning an agent.
+- Verifying or double-checking your own output — do that inline, not by spawning an agent. The exception is the fresh-eyes review in `reviewing-own-work`.
 - The hard architectural core of a problem.
 - Final audit and integration of results.
 

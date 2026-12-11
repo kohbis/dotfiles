@@ -3,6 +3,7 @@ onboarding = false
 [ui]
 agent_panel_sort = "spaces"
 
+status_indicators = "dots"
 [theme]
 name = "nord"
 auto_switch = false
@@ -19,3 +20,6 @@ key = "prefix+shift+b"
 type = "shell"
 command = '"$HERDR_BIN_PATH" pane move "$HERDR_ACTIVE_PANE_ID" --new-tab --focus'
 description = "move pane to new tab"
+
+[ui.toast]
+delivery = "terminal"
