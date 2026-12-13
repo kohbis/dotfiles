@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Run all upgrade:* tasks in parallel, showing one line per task"
+set -euo pipefail
+
+# Full logs are shown only for tasks that fail.
+exec mise run --output summary --continue-on-error \
+  upgrade:dotfiles ::: upgrade:claude ::: upgrade:brew ::: upgrade:mise

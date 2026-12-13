@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Pull dotfiles and dotfiles-private, then relink"
+set -euo pipefail
+
+# This file lives at <dotfiles>/config/mise/tasks/upgrade/dotfiles, reached via ~/.config/mise/tasks.
+dotfiles_dir="$(cd "$(dirname "$(realpath "$0")")/../../../.." && pwd)"
+
+git -C "$dotfiles_dir" pull --ff-only
+if [ -d "$dotfiles_dir/dotfiles-private/.git" ]; then
+  git -C "$dotfiles_dir/dotfiles-private" pull --ff-only
+fi
+make -C "$dotfiles_dir" link

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Upgrade mise tools"
+set -euo pipefail
+mise upgrade

@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Update Claude Code"
+set -euo pipefail
+claude update

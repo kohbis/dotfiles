@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Update and upgrade Homebrew packages"
+set -euo pipefail
+brew update
+brew upgrade --yes
+brew cleanup
