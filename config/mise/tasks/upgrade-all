@@ -13,10 +13,11 @@ if [ ! -t 1 ]; then
   exec mise run --output summary --continue-on-error 'upgrade:*'
 fi
 
-# --hidden matches the glob above, which also runs tasks marked hide=true.
-task_list="$(mise tasks ls --no-header --hidden)"
+# Match what the glob above runs: hidden tasks, and global tasks even when
+# task.ls_global=false hides them inside a project.
+task_list="$(mise tasks ls --name-only --hidden --include-global)"
 tasks=()
-while read -r name _; do
+while read -r name; do
   case "$name" in upgrade:*) tasks+=("$name") ;; esac
 done <<<"$task_list"
 if [ "${#tasks[@]}" -eq 0 ]; then
