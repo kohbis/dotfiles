@@ -1,7 +1,105 @@
 #!/usr/bin/env bash
-#MISE description="Run all upgrade:* tasks in parallel, showing one line per task"
+#MISE description="Run all upgrade:* tasks in parallel"
+#USAGE flag "-l --logs" help="Show every task's log instead of a live status line per task"
 set -euo pipefail
 
 # The glob also picks up machine-specific upgrade:* tasks defined outside dotfiles,
-# e.g. in ~/.config/mise/conf.d/*.toml. Full logs are shown only for tasks that fail.
-exec mise run --output summary --continue-on-error 'upgrade:*'
+# e.g. in ~/.config/mise/conf.d/*.toml.
+if [ "${usage_logs:-false}" = true ]; then
+  exec mise run --output prefix --continue-on-error 'upgrade:*'
+fi
+# A live status needs a terminal to redraw; elsewhere fall back to mise's summary.
+if [ ! -t 1 ]; then
+  exec mise run --output summary --continue-on-error 'upgrade:*'
+fi
+
+# --hidden matches the glob above, which also runs tasks marked hide=true.
+task_list="$(mise tasks ls --no-header --hidden)"
+tasks=()
+while read -r name _; do
+  case "$name" in upgrade:*) tasks+=("$name") ;; esac
+done <<<"$task_list"
+if [ "${#tasks[@]}" -eq 0 ]; then
+  echo "no upgrade:* tasks found" >&2
+  exit 1
+fi
+
+pids=()
+statuses=()  # empty while running, then the exit code
+cleanup() {
+  for i in "${!pids[@]}"; do
+    if [ -z "${statuses[$i]:-}" ]; then kill "${pids[$i]}" 2>/dev/null || true; fi
+  done
+  if [ -n "${logdir:-}" ]; then rm -rf "$logdir"; fi
+  # Re-enable line wrapping and show the cursor again.
+  printf '\033[?7h'
+  tput cnorm 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+logdir="$(mktemp -d)"
+for i in "${!tasks[@]}"; do
+  mise run "${tasks[$i]}" >"$logdir/$i.log" 2>&1 </dev/null &
+  pids[$i]=$!
+done
+
+# The redraw moves up one row per task, so a wrapped line would shift the block.
+printf '\033[?7l'
+tput civis 2>/dev/null || true
+
+frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+if [ -n "${NO_COLOR:-}" ]; then
+  bold='' dim='' red='' green='' cyan='' reset=''
+else
+  bold=$'\033[1m' dim=$'\033[2m' red=$'\033[31m' green=$'\033[32m' cyan=$'\033[36m' reset=$'\033[0m'
+fi
+elapsed=()
+start=$SECONDS
+tick=0
+drawn=false
+while :; do
+  running=0
+  for i in "${!tasks[@]}"; do
+    if [ -z "${statuses[$i]:-}" ]; then
+      if kill -0 "${pids[$i]}" 2>/dev/null; then
+        running=$((running + 1))
+      else
+        code=0
+        wait "${pids[$i]}" || code=$?
+        statuses[$i]=$code
+        elapsed[$i]=$((SECONDS - start))
+      fi
+    fi
+  done
+
+  # Build the whole frame first so an interrupt never leaves it half drawn.
+  frame=""
+  if [ "$drawn" = true ]; then frame=$(printf '\033[%dA' "${#tasks[@]}"); fi
+  for i in "${!tasks[@]}"; do
+    case "${statuses[$i]:-}" in
+      "") line="${cyan}${frames[$((tick % ${#frames[@]}))]}${reset} ${bold}${tasks[$i]}${reset}  ${dim}running $((SECONDS - start))s${reset}" ;;
+      0) line="${green}✔${reset} ${bold}${tasks[$i]}${reset}  ${green}done${reset} ${dim}in ${elapsed[$i]}s${reset}" ;;
+      *) line="${red}✘${reset} ${bold}${tasks[$i]}${reset}  ${red}failed${reset} ${dim}in ${elapsed[$i]}s${reset}" ;;
+    esac
+    frame+=$'\033[2K'"$line"$'\n'
+  done
+  printf '%s' "$frame"
+  drawn=true
+
+  [ "$running" -eq 0 ] && break
+  tick=$((tick + 1))
+  sleep 0.1
+done
+
+printf '\033[?7h'
+failed=0
+for i in "${!tasks[@]}"; do
+  if [ "${statuses[$i]}" -ne 0 ]; then
+    failed=1
+    printf '\n%s--- %s (exit %s) ---%s\n' "$red" "${tasks[$i]}" "${statuses[$i]}" "$reset"
+    cat "$logdir/$i.log"
+  fi
+done
+exit "$failed"
