@@ -19,3 +19,6 @@ config/nvim/lua/local.lua
 dotfiles-private/
 
 .DS_Store
+
+# scratch files
+/tmp/
