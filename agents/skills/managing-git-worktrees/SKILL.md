@@ -1,6 +1,6 @@
 ---
 name: managing-git-worktrees
-description: "Manages git worktrees the user checks out for themselves — creating, listing, removing, and navigating them with a sibling-directory layout (<repo>.worktrees/<branch>). Use when the user asks to create, list, or remove a worktree, or to check out several branches side by side. Not for running Claude itself in an isolated worktree (\"work in a worktree\", claude --worktree, subagent isolation) — Claude Code's built-in worktrees handle that."
+description: "Manages git worktrees the user checks out for themselves — creating, listing, removing, and navigating them with a sibling-directory layout ({repo}.worktrees/{branch}). Use when the user asks to create, list, or remove a worktree, or to check out several branches side by side. Not for running Claude itself in an isolated worktree (\"work in a worktree\", claude --worktree, subagent isolation) — Claude Code's built-in worktrees handle that."
 ---
 
 # Managing Git Worktrees
