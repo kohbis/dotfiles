@@ -1,0 +1,12 @@
+{
+  "name": "kohbis-dotfiles",
+  "description": "Personal agent skills",
+  "owner": { "name": "kohbis" },
+  "plugins": [
+    {
+      "name": "kohbis-skills",
+      "description": "Personal agent skills",
+      "source": "./agents"
+    }
+  ]
+}
