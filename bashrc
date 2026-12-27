@@ -1,4 +1,6 @@
 export LANG=ja_JP.UTF-8
+# keep CLI messages (git, etc.) in English
+export LC_MESSAGES=C
 
 #######
 # env #
